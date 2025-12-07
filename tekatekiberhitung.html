@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teka-Teki Silang Berhitung Bersambung</title>
+<style>
+  body {
+    font-family: "Comic Sans MS", cursive;
+    background: linear-gradient(to bottom right, #e0f7fa, #fff3e0);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 20px;
+    box-sizing: border-box;
+    margin: 0;
+  }
+  h1 {
+    color: #00796b;
+    font-size: 2.2em;
+    margin-bottom: 20px;
+    text-align: center;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(5, 65px);
+    grid-template-rows: repeat(5, 65px);
+    gap: 4px;
+    background: #a7d8de;
+    padding: 15px;
+    border-radius: 20px;
+    box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+  }
+  .cell {
+    width: 65px;
+    height: 65px;
+    background: #ffffff;
+    border-radius: 12px;
+    border: 2px solid #4db6ac;
+    text-align: center;
+    font-size: 26px;
+    font-weight: bold;
+    color: #004d40;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: transform 0.2s;
+  }
+  .symbol {
+    background: #e0f2f1;
+    color: #d84315;
+    font-size: 30px;
+  }
+  .operand {
+      background-color: #f0fdfa;
+  }
+  input {
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    font-size: 26px;
+    font-weight: bold;
+    border: none;
+    background: #fff;
+    color: #00796b;
+    border-radius: 10px;
+  }
+  input:focus {
+    outline: 4px solid #80cbc4;
+  }
+  button {
+    margin-top: 25px;
+    background: #ff7043;
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    font-size: 20px;
+    font-family: "Comic Sans MS", cursive;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+  }
+  button:hover {
+      background-color: #f4511e;
+  }
+  #result {
+    margin-top: 15px;
+    font-weight: bold;
+    font-size: 20px;
+    height: 30px;
+  }
+</style>
+</head>
+<body>
+
+<h1>🧩 Teka-Teki Silang Berhitung Bersambung 🧮</h1>
+
+<div class="grid">
+  <div class="cell operand"><span id="num1"></span></div>
+  <div class="cell symbol">+</div>
+  <div class="cell operand"><span id="num2"></span></div>
+  <div class="cell symbol">=</div>
+  <div class="cell"><input id="ans1" type="number"></div>
+
+  <div class="cell symbol">+</div>
+  <div class="cell"></div>
+  <div class="cell symbol">+</div>
+  <div class="cell"></div>
+  <div class="cell symbol">=</div>
+
+  <div class="cell operand"><span id="num3"></span></div>
+  <div class="cell symbol">+</div>
+  <div class="cell operand"><span id="num4"></span></div>
+  <div class="cell symbol">=</div>
+  <div class="cell"><input id="ans2" type="number"></div>
+
+  <div class="cell symbol">=</div>
+  <div class="cell"></div>
+  <div class="cell symbol">=</div>
+  <div class="cell"></div>
+  <div class="cell symbol">=</div>
+
+  <div class="cell"><input id="ans_v1" type="number"></div> <div class="cell symbol">+</div>
+  <div class="cell"><input id="ans_v2" type="number"></div> <div class="cell symbol">=</div>
+  <div class="cell"><input id="ans3" type="number"></div>
+</div>
+
+<button onclick="checkAnswers()">Periksa Jawaban</button>
+<div id="result"></div>
+
+<script>
+// Variabel untuk menyimpan jawaban yang benar
+let correctAnswers = {};
+
+// Fungsi untuk membuat angka acak antara 1 dan 9
+function getRandomInt() {
+  return Math.floor(Math.random() * 9) + 1;
+}
+
+// Fungsi utama untuk membuat dan menampilkan teka-teki baru
+function generatePuzzle() {
+  // 1. Buat 4 angka soal secara acak
+  const n1 = getRandomInt();
+  const n2 = getRandomInt();
+  const n3 = getRandomInt();
+  const n4 = getRandomInt();
+
+  // 2. Hitung semua jawaban berdasarkan angka soal
+  const answer1 = n1 + n2;  // Jawaban horizontal pertama
+  const answer2 = n3 + n4;  // Jawaban horizontal kedua
+  
+  const result1 = n1 + n3;  // Jawaban vertikal pertama (ans_v1)
+  const result2 = n2 + n4;  // Jawaban vertikal kedua (ans_v2)
+  
+  const answer3 = result1 + result2; // Jawaban final
+
+  // 3. Simpan SEMUA jawaban yang benar untuk diperiksa nanti (TERMASUK JAWABAN VERTIKAL)
+  correctAnswers = {
+    ans1: answer1,
+    ans2: answer2,
+    ans_v1: result1, // Jawaban untuk input vertikal kiri
+    ans_v2: result2, // Jawaban untuk input vertikal kanan
+    ans3: answer3
+  };
+
+  // 4. Tampilkan angka-angka soal ke dalam grid
+  document.getElementById('num1').textContent = n1;
+  document.getElementById('num2').textContent = n2;
+  document.getElementById('num3').textContent = n3;
+  document.getElementById('num4').textContent = n4;
+  
+  // 5. Kosongkan semua input dan reset gayanya
+  const inputs = document.querySelectorAll('input');
+  inputs.forEach(input => {
+    input.value = '';
+    input.style.background = '#fff';
+  });
+  
+  // Kosongkan pesan hasil
+  document.getElementById('result').textContent = '';
+}
+
+// Fungsi untuk memeriksa jawaban pengguna
+function checkAnswers() {
+  let correctCount = 0;
+  const totalAnswers = Object.keys(correctAnswers).length;
+
+  for (let key in correctAnswers) {
+    const input = document.getElementById(key);
+    // Bandingkan nilai input (diubah jadi angka) dengan jawaban benar
+    if (parseInt(input.value) === correctAnswers[key]) {
+      input.style.background = "#c8e6c9"; // Hijau untuk benar
+      correctCount++;
+    } else {
+      input.style.background = "#ffcdd2"; // Merah untuk salah
+    }
+  }
+
+  const resultEl = document.getElementById("result");
+  if (correctCount === totalAnswers) {
+    resultEl.textContent = "🎉 Hebat! Semua benar! Soal baru dalam 2 detik...";
+    resultEl.style.color = "#388e3c";
+    
+    // Jika semua benar, buat puzzle baru setelah 2 detik
+    setTimeout(generatePuzzle, 2000);
+
+  } else {
+    resultEl.textContent = `Coba lagi ya! (${correctCount} benar dari ${totalAnswers})`;
+    resultEl.style.color = "#d32f2f";
+  }
+}
+
+// Panggil fungsi generatePuzzle saat halaman pertama kali dimuat
+window.onload = generatePuzzle;
+</script>
+
+</body>
+</html>
